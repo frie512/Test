@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluency Hub Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --espresso: #23160f;
+      --espresso-soft: #3b261b;
+      --gold: #c89d4c;
+      --gold-light: #e5c47e;
+      --cream: #fbf7f0;
+      --cream-card: #ffffff;
+      --ink: #23160f;
+      --muted: #6e5b4f;
+      --border: #e6d7be;
+      --ok: #1d6f42;
+      --danger: #a62626;
+      --shadow: 0 14px 36px rgba(35, 22, 15, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    html[dir="rtl"] body { font-family: "Cairo", "Plus Jakarta Sans", sans-serif; }
+    .container { width: min(1180px, 92%); margin: 0 auto; }
+
+    /* Intro Curtain */
+    #intro {
+      position: fixed; inset: 0; z-index: 999;
+      display: grid; place-items: center;
+      background: radial-gradient(circle at 50% 35%, #462e20 0%, #23160f 70%, #140c08 100%);
+      color: var(--cream);
+      transition: transform 0.7s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.55s ease;
+    }
+    #intro.leaving { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+    .intro-box { text-align: center; padding: 2rem; max-width: 560px; }
+    .intro-logo {
+      width: 124px; height: 124px; object-fit: cover;
+      border-radius: 24px; border: 2px solid var(--gold-light);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      margin: 0 auto 1.25rem; display: block;
+    }
+    .intro-title {
+      font-family: "Cormorant Garamond", "Cairo", serif;
+      font-size: clamp(2.3rem, 6vw, 3.7rem); line-height: 1.05;
+      color: var(--gold-light); margin-bottom: 0.75rem;
+    }
+    .intro-sub { color: rgba(251, 247, 240, 0.86); margin-bottom: 1.9rem; font-size: 1rem; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      padding: 0.72rem 1.3rem; border-radius: 12px; border: 1px solid transparent;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer; text-decoration: none;
+      transition: 0.2s ease; font-family: inherit;
+    }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--espresso); }
+    .btn-gold:hover { filter: brightness(1.05); transform: translateY(-1px); }
+    .btn-espresso { background: var(--espresso); color: var(--cream); }
+    .btn-espresso:hover { background: var(--espresso-soft); }
+    .btn-outline { background: transparent; color: var(--espresso); border-color: var(--border); }
+    .btn-outline:hover { border-color: var(--gold); background: #fffaf0; }
+    .btn-sm { padding: 0.45rem 0.8rem; font-size: 0.82rem; border-radius: 9px; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(251, 247, 240, 0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 74px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; color: var(--espresso); cursor: pointer; }
+    .brand-logo {
+      width: 44px; height: 44px; border-radius: 12px; object-fit: cover;
+      border: 1px solid var(--gold); flex-shrink: 0;
+    }
+    .brand-name { font-weight: 800; font-size: 1.05rem; display: block; line-height: 1.1; }
+    .brand-tag { font-size: 0.74rem; color: var(--muted); }
+    nav { display: flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+    .nav-tab {
+      background: transparent; border: 1px solid transparent;
+      color: var(--espresso); font-weight: 700; font-size: 0.88rem;
+      padding: 0.48rem 0.78rem; border-radius: 10px; cursor: pointer; font-family: inherit;
+    }
+    .nav-tab:hover { background: #f3e6cc; }
+    .nav-tab.active { background: var(--espresso); color: var(--gold-light); border-color: var(--gold); }
+
+    /* Single-Page Views */
+    main { flex: 1; padding: 3rem 0 2rem; }
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .sec-head { margin-bottom: 1.8rem; }
+    .sec-kicker { color: var(--gold); font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; }
+    .sec-title { font-size: clamp(1.7rem, 3.2vw, 2.4rem); font-weight: 800; margin-top: 0.2rem; }
+    .sec-sub { color: var(--muted); max-width: 760px; margin-top: 0.45rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.35rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.35rem; }
+    .card {
+      background: var(--cream-card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 1.55rem; box-shadow: var(--shadow);
+      display: flex; flex-direction: column;
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: 0.45rem; }
+    .card p { color: var(--muted); font-size: 0.94rem; }
+    .card-foot { margin-top: auto; padding-top: 1rem; }
+
+    .pill {
+      display: inline-block; padding: 0.22rem 0.68rem; border-radius: 999px;
+      background: #f5ebd5; color: var(--espresso); font-size: 0.78rem;
+      font-weight: 700; margin-bottom: 0.7rem; width: fit-content;
+    }
+
+    .activities-bar {
+      margin-top: 1.5rem; padding: 1.4rem; border-radius: 18px;
+      background: #fffaf0; border: 1px solid var(--gold);
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-top: 0.75rem; }
+    .tag {
+      padding: 0.35rem 0.8rem; border-radius: 999px;
+      background: var(--espresso); color: var(--gold-light);
+      font-size: 0.84rem; font-weight: 700;
+    }
+
+    /* Forms & Builder */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .field { display: flex; flex-direction: column; gap: 0.35rem; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.86rem; font-weight: 700; color: var(--espresso); }
+    input, select {
+      width: 100%; padding: 0.72rem 0.9rem; border-radius: 11px;
+      border: 1px solid var(--border); background: #fffdf9; color: var(--ink);
+      font-family: inherit; font-size: 0.93rem;
+    }
+    input:focus, select:focus { outline: 2px solid rgba(200, 157, 76, 0.45); border-color: var(--gold); }
+
+    .levels-wrap { margin-top: 1rem; display: grid; gap: 0.8rem; }
+    .level-card { border: 1px solid var(--border); background: #fcf8f0; border-radius: 14px; padding: 1rem; }
+    .level-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; font-weight: 700; }
+    .skills-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem; }
+
+    /* Verify */
+    .cert-result {
+      margin-top: 1.3rem; border: 1px solid var(--gold);
+      background: linear-gradient(180deg, #fffdf8 0%, #faf2e2 100%);
+      border-radius: 18px; padding: 1.6rem;
+    }
+    .level-table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+    .level-table th, .level-table td { border: 1px solid var(--border); padding: 0.6rem 0.75rem; text-align: start; }
+    .level-table th { background: #f4ead6; }
+
+    /* Branch & Social */
+    .branch-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.85rem; flex-wrap: wrap; }
+    .social-row { display: flex; align-items: center; gap: 0.45rem; }
+    .social-btn {
+      width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center;
+      border: 1px solid var(--border); background: #fffaf0; color: var(--espresso);
+      text-decoration: none; transition: 0.2s ease;
+    }
+    .social-btn:hover { background: var(--espresso); color: var(--gold-light); border-color: var(--espresso); }
+    .social-btn svg { width: 17px; height: 17px; fill: currentColor; }
+    .phone-links { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 0.35rem; }
+    .phone-links a { color: var(--espresso); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--gold); }
+
+    /* Staff Portals & Modals */
+    .portal-shell { display: none; position: fixed; inset: 0; z-index: 500; background: var(--cream); overflow-y: auto; padding: 1.5rem 0 4rem; }
+    .portal-shell.open { display: block; }
+    .portal-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .portal-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .data-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid var(--border); }
+    .data-table th, .data-table td { padding: 0.75rem 0.85rem; border-bottom: 1px solid var(--border); text-align: start; font-size: 0.88rem; }
+    .data-table th { background: #f5ebd5; font-weight: 800; }
+    .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; }
+    .badge-ok { background: #e3f5ea; color: var(--ok); }
+    .badge-arch { background: #fbe5e5; color: var(--danger); }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; z-index: 700; background: rgba(20, 12, 8, 0.65); backdrop-filter: blur(4px); place-items: center; padding: 1rem; }
+    .modal-backdrop.open { display: grid; }
+    .modal-card { width: min(460px, 100%); background: var(--cream); border: 1px solid var(--border); border-radius: 20px; padding: 1.6rem; }
+
+    /* Footer */
+    footer { background: var(--espresso); color: var(--cream); padding: 2.6rem 0 2.2rem; margin-top: 2rem; }
+    .footer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.4rem; }
+    .footer-card { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(229, 196, 126, 0.22); border-radius: 16px; padding: 1.25rem; }
+    .footer-card .social-btn { background: rgba(255, 255, 255, 0.08); color: var(--gold-light); border-color: rgba(229, 196, 126, 0.35); }
+    .footer-card .social-btn:hover { background: var(--gold); color: var(--espresso); }
+    .footer-card .phone-links a { color: var(--gold-light); }
+    .footer-meta { margin-top: 0.45rem; font-size: 0.92rem; color: rgba(251, 247, 240, 0.9); }
+    .footer-bottom { margin-top: 1.8rem; padding-top: 1.1rem; border-top: 1px solid rgba(229, 196, 126, 0.2); display: flex; justify-content: space-between; font-size: 0.86rem; color: rgba(251, 247, 240, 0.72); }
+
+    /* Discreet Hidden Staff Trigger */
+    #hidden-staff-trigger {
+      position: fixed; bottom: 10px; inset-inline-end: 10px; z-index: 250;
+      width: 30px; height: 22px; border-radius: 6px;
+      border: 1px solid rgba(200, 157, 76, 0.22); background: rgba(35, 22, 15, 0.14);
+      color: rgba(229, 196, 126, 0.32); font-size: 11px; letter-spacing: 1px;
+      cursor: pointer; opacity: 0.25; transition: 0.2s ease;
+    }
+    #hidden-staff-trigger:hover { opacity: 1; background: var(--espresso); color: var(--gold-light); }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+      z-index: 900; background: var(--espresso); color: var(--gold-light);
+      border: 1px solid var(--gold); padding: 0.75rem 1.3rem; border-radius: 12px;
+      font-weight: 700; opacity: 0; pointer-events: none; transition: 0.25s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .footer-grid, .form-grid { grid-template-columns: 1fr; }
+      .skills-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Intro Curtain -->
+  <div id="intro">
+    <div class="intro-box">
+      <img class="intro-logo" src="1000130554.jpg" alt="Fluency Hub Academy Logo" />
+      <h1 class="intro-title">Fluency Hub Academy</h1>
+      <p class="intro-sub" data-i18n="introSub">Interactive CEFR English community in Upper Egypt.</p>
+      <button id="btn-get-started" class="btn btn-gold" data-i18n="getStarted">Get Started</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-wrap">
+      <div class="brand" data-view-target="about">
+        <img class="brand-logo" src="1000130554.jpg" alt="Fluency Hub Logo" />
+        <div>
+          <span class="brand-name">Fluency Hub</span>
+          <span class="brand-tag" data-i18n="brandTag">English Academy</span>
+        </div>
+      </div>
+      <nav>
+        <button type="button" class="nav-tab active" data-view-target="about" data-i18n="navAbout">About Us</button>
+        <button type="button" class="nav-tab" data-view-target="mission" data-i18n="navMission">Our Mission</button>
+        <button type="button" class="nav-tab" data-view-target="courses" data-i18n="navCourses">Courses Details</button>
+        <button type="button" class="nav-tab" data-view-target="booking" data-i18n="navBooking">Book Now</button>
+        <button type="button" class="nav-tab" data-view-target="contact" data-i18n="navContact">Contact Us</button>
+        <button type="button" class="nav-tab" data-view-target="verify" data-i18n="navVerify">Verify My Certification</button>
+      </nav>
+      <button id="btn-lang" type="button" class="btn btn-outline btn-sm">العربية</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- View 1: About Us -->
+      <section id="view-about" class="view active">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="aboutKicker">About Us</div>
+          <h1 class="sec-title" data-i18n="aboutTitle">Fluency Hub Academy</h1>
+          <p class="sec-sub" data-i18n="aboutSub">100% interactive English community in Upper Egypt, aligned with the Common European Framework of Reference (CEFR).</p>
+        </div>
+        <div class="grid-3">
+          <div class="card"><span class="pill">01</span><h3 data-i18n="ab1T">100% Interactive</h3><p data-i18n="ab1D">Practical communication in every session with certified modern curricula.</p></div>
+          <div class="card"><span class="pill">02</span><h3 data-i18n="ab2T">CEFR Standards</h3><p data-i18n="ab2D">First academy in Upper Egypt anchored in CEFR training methodology.</p></div>
+          <div class="card"><span class="pill">03</span><h3 data-i18n="ab3T">Placement &amp; Interview</h3><p data-i18n="ab3D">Electronic 4-skill assessment followed by a trainer interview to guide your focus.</p></div>
+        </div>
+      </section>
+
+      <!-- View 2: Our Mission -->
+      <section id="view-mission" class="view">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="missionKicker">Our Mission</div>
+          <h2 class="sec-title" data-i18n="missionTitle">Vision &amp; Mission</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3 data-i18n="visT">Our Vision</h3><p data-i18n="visD">Leading CEFR-based English academy in Upper Egypt, building a vibrant English community.</p></div>
+          <div class="card"><h3 data-i18n="misT">Our Mission</h3><p data-i18n="misD">Delivering the best tailored English learning experience through modern methodology and verified transcripts.</p></div>
+        </div>
+      </section>
+
+      <!-- View 3: Courses Details -->
+      <section id="view-courses" class="view">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="coursesKicker">Courses Details</div>
+          <h2 class="sec-title" data-i18n="coursesTitle">All Programs &amp; Tracks</h2>
+          <p class="sec-sub" data-i18n="coursesSub">Select any program to jump straight to booking with that course pre-selected.</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <span class="pill">18 Levels • 24h / Level</span>
+            <h3 data-i18n="cGenT">General English</h3>
+            <p data-i18n="cGenD">18 complete levels (24 hours per level) from beginner up to C1, covering all 4 skills in every lecture.</p>
+            <div class="card-foot"><button type="button" class="btn btn-gold btn-sm book-course-btn" data-course="General English (18 Levels)" data-i18n="bookNow">Book Now</button></div>
+          </div>
+          <div class="card">
+            <span class="pill">96 Hours • 3 Stages</span>
+            <h3 data-i18n="cIeltsT">IELTS Prep.</h3>
+            <p data-i18n="cIeltsD">Single-level intensive prep (96 hours, 3 stages) covering all 4 exam skills plus exclusive IELTS mock exams.</p>
+            <div class="card-foot"><button type="button" class="btn btn-gold btn-sm book-course-btn" data-course="IELTS Prep. (96h)" data-i18n="bookNow">Book Now</button></div>
+          </div>
+          <div class="card">
+            <span class="pill">Junior &amp; Senior</span>
+            <h3 data-i18n="cBizT">Business English</h3>
+            <p data-i18n="cBizD">Junior Business Man (1 level: workplace &amp; call center) and Senior Business Man (2 levels: advanced language, soft skills &amp; negotiation).</p>
+            <div class="card-foot"><button type="button" class="btn btn-gold btn-sm book-course-btn" data-course="Business English (Junior / Senior)" data-i18n="bookNow">Book Now</button></div>
+          </div>
+          <div class="card">
+            <span class="pill">Ages 6–8 &amp; 8–12</span>
+            <h3 data-i18n="cKidsT">English for Kids</h3>
+            <p data-i18n="cKidsD">Ages 6–8 (6 levels: phonics, listening, speaking) &amp; Ages 8–12 (8 levels: A1 to B2) in a safe, equipped kids hall.</p>
+            <div class="card-foot"><button type="button" class="btn btn-gold btn-sm book-course-btn" data-course="English for Kids" data-i18n="bookNow">Book Now</button></div>
+          </div>
+          <div class="card">
+            <span class="pill">100% Practical</span>
+            <h3 data-i18n="cTransT">Translation Training</h3>
+            <p data-i18n="cTransD">Practical translation training in Upper Egypt with specialized tracks and job-market preparation.</p>
+            <div class="card-foot"><button type="button" class="btn btn-gold btn-sm book-course-btn" data-course="Translation Training" data-i18n="bookNow">Book Now</button></div>
+          </div>
+        </div>
+        <div class="activities-bar">
+          <strong data-i18n="freeTitle">Free Ongoing Activities</strong>
+          <div class="tags">
+            <span class="tag">Conversation Corner</span>
+            <span class="tag">Grammar Bank</span>
+            <span class="tag">Movie Night</span>
+            <span class="tag">Reading Forum</span>
+            <span class="tag">Idiom Hunt</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 4: Booking -->
+      <section id="view-booking" class="view">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="bookKicker">Course Booking</div>
+          <h2 class="sec-title" data-i18n="bookTitle">Reserve Your Seat</h2>
+        </div>
+        <div class="card">
+          <form id="booking-form" class="form-grid">
+            <div class="field"><label for="bk-name" data-i18n="lblName">Full Name</label><input id="bk-name" type="text" required /></div>
+            <div class="field"><label for="bk-age" data-i18n="lblAge">Age</label><input id="bk-age" type="number" min="4" max="90" required /></div>
+            <div class="field"><label for="bk-phone" data-i18n="lblPhone">Phone Number</label><input id="bk-phone" type="tel" required /></div>
+            <div class="field">
+              <label for="bk-course" data-i18n="lblCourse">Course Type</label>
+              <select id="bk-course" required>
+                <option value="General English (18 Levels)">General English (18 Levels)</option>
+                <option value="IELTS Prep. (96h)">IELTS Prep. (96h)</option>
+                <option value="Business English (Junior / Senior)">Business English (Junior / Senior)</option>
+                <option value="English for Kids">English for Kids</option>
+                <option value="Translation Training">Translation Training</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bk-branch" data-i18n="lblBranch">Branch</label>
+              <select id="bk-branch">
+                <option value="Sohag">Sohag — سوهاج</option>
+                <option value="Qena">Qena — قنا</option>
+              </select>
+            </div>
+            <div class="field"><label for="bk-notes" data-i18n="lblNotes">Notes</label><input id="bk-notes" type="text" /></div>
+            <div class="field full"><button type="submit" class="btn btn-espresso" data-i18n="submitBooking">Book Now</button></div>
+          </form>
+          <div id="booking-confirm" style="display:none; margin-top:1rem;" class="pill"></div>
+        </div>
+      </section>
+
+      <!-- View 5: Contact Us -->
+      <section id="view-contact" class="view">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="contactKicker">Contact Us</div>
+          <h2 class="sec-title" data-i18n="contactTitle">Our Branches</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="branch-head">
+              <h3 data-branch="sohagTitle">Sohag Branch</h3>
+              <div class="social-row">
+                <a class="social-btn" href="https://www.facebook.com/share/192ffNWApg/" target="_blank" rel="noopener noreferrer" aria-label="Sohag Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.5v3.2h2.8V22h3.2z"/></svg></a>
+                <a class="social-btn" href="https://www.instagram.com/hubfluency1?avpt=ZWM5bGk5ZGNsbmwz" target="_blank" rel="noopener noreferrer" aria-label="Sohag Instagram"><svg viewBox="0 0 24 24"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm4.2 3.2A4.8 4.8 0 1 1 7.2 12 4.8 4.8 0 0 1 12 7.2zm0 2A2.8 2.8 0 1 0 14.8 12 2.8 2.8 0 0 0 12 9.2zm5.3-3.1a1.1 1.1 0 1 1-1.1 1.1 1.1 1.1 0 0 1 1.1-1.1z"/></svg></a>
+                <a class="social-btn" href="https://www.tiktok.com/@fluencyhub1?_r=1&_t=ZS-9CMvOkMQE6B" target="_blank" rel="noopener noreferrer" aria-label="Sohag TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 3c.5 1.8 1.6 3.1 3.4 3.6v2.8c-1.3 0-2.4-.4-3.4-1v6.9a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3a3.1 3.1 0 1 0 2.1 3V3h2.8z"/></svg></a>
+              </div>
+            </div>
+            <p><strong data-branch="sohagAddrLabel">Address:</strong> <span data-branch="sohagAddr"></span></p>
+            <div class="phone-links">
+              <strong data-branch="sohagPhonesLabel">Contact Numbers:</strong>
+              <a data-branch="sohagPhone1" href="tel:01030232470" dir="ltr">01030232470</a>
+              <span>•</span>
+              <a data-branch="sohagPhone2" href="tel:01030828861" dir="ltr">01030828861</a>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="branch-head">
+              <h3 data-branch="qenaTitle">Qena Branch</h3>
+              <div class="social-row">
+                <a class="social-btn" href="https://www.facebook.com/share/18xAwqSN9Z/" target="_blank" rel="noopener noreferrer" aria-label="Qena Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.5v3.2h2.8V22h3.2z"/></svg></a>
+              </div>
+            </div>
+            <p><strong data-branch="qenaAddrLabel">Address:</strong> <span data-branch="qenaAddr"></span></p>
+            <div class="phone-links">
+              <strong data-branch="qenaPhonesLabel">Contact Number:</strong>
+              <a data-branch="qenaPhone" href="tel:01036767473" dir="ltr">01036767473</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 6: Verify Certification -->
+      <section id="view-verify" class="view">
+        <div class="sec-head">
+          <div class="sec-kicker" data-i18n="verifyKicker">Verify My Certification</div>
+          <h2 class="sec-title" data-i18n="verifyTitle">Official Certificate Lookup</h2>
+        </div>
+        <div class="card">
+          <form id="verify-form" style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <input id="verify-serial" type="text" placeholder="FHA-2026-0001" style="flex:1; min-width:220px;" required />
+            <button type="submit" class="btn btn-gold" data-i18n="checkCert">Verify</button>
+          </form>
+          <div id="verify-output"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-card">
+          <div class="branch-head">
+            <strong data-branch="sohagTitle">Sohag Branch</strong>
+            <div class="social-row">
+              <a class="social-btn" href="https://www.facebook.com/share/192ffNWApg/" target="_blank" rel="noopener noreferrer" aria-label="Sohag Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.5v3.2h2.8V22h3.2z"/></svg></a>
+              <a class="social-btn" href="https://www.instagram.com/hubfluency1?avpt=ZWM5bGk5ZGNsbmwz" target="_blank" rel="noopener noreferrer" aria-label="Sohag Instagram"><svg viewBox="0 0 24 24"><path d="M7.8 2h8.4A5.8 5.8 0 0 1 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8A5.8 5.8 0 0 1 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm0 2A3.8 3.8 0 0 0 4 7.8v8.4A3.8 3.8 0 0 0 7.8 20h8.4a3.8 3.8 0 0 0 3.8-3.8V7.8A3.8 3.8 0 0 0 16.2 4H7.8zm4.2 3.2A4.8 4.8 0 1 1 7.2 12 4.8 4.8 0 0 1 12 7.2zm0 2A2.8 2.8 0 1 0 14.8 12 2.8 2.8 0 0 0 12 9.2zm5.3-3.1a1.1 1.1 0 1 1-1.1 1.1 1.1 1.1 0 0 1 1.1-1.1z"/></svg></a>
+              <a class="social-btn" href="https://www.tiktok.com/@fluencyhub1?_r=1&_t=ZS-9CMvOkMQE6B" target="_blank" rel="noopener noreferrer" aria-label="Sohag TikTok"><svg viewBox="0 0 24 24"><path d="M16.6 3c.5 1.8 1.6 3.1 3.4 3.6v2.8c-1.3 0-2.4-.4-3.4-1v6.9a6.1 6.1 0 1 1-6.1-6.1c.4 0 .8 0 1.2.1v3a3.1 3.1 0 1 0 2.1 3V3h2.8z"/></svg></a>
+            </div>
+          </div>
+          <div class="footer-meta"><strong data-branch="sohagAddrLabel">Address:</strong> <span data-branch="sohagAddr"></span></div>
+          <div class="footer-meta phone-links">
+            <strong data-branch="sohagPhonesLabel">Contact Numbers:</strong>
+            <a data-branch="sohagPhone1" href="tel:01030232470" dir="ltr">01030232470</a>
+            <span>•</span>
+            <a data-branch="sohagPhone2" href="tel:01030828861" dir="ltr">01030828861</a>
+          </div>
+        </div>
+        <div class="footer-card">
+          <div class="branch-head">
+            <strong data-branch="qenaTitle">Qena Branch</strong>
+            <div class="social-row">
+              <a class="social-btn" href="https://www.facebook.com/share/18xAwqSN9Z/" target="_blank" rel="noopener noreferrer" aria-label="Qena Facebook"><svg viewBox="0 0 24 24"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.5c0-.9.3-1.6 1.6-1.6h1.7V4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.5v3.2h2.8V22h3.2z"/></svg></a>
+            </div>
+          </div>
+          <div class="footer-meta"><strong data-branch="qenaAddrLabel">Address:</strong> <span data-branch="qenaAddr"></span></div>
+          <div class="footer-meta phone-links">
+            <strong data-branch="qenaPhonesLabel">Contact Number:</strong>
+            <a data-branch="qenaPhone" href="tel:01036767473" dir="ltr">01036767473</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Fluency Hub Academy</span>
+        <span>Sohag &amp; Qena</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hidden Staff Trigger -->
+  <button id="hidden-staff-trigger" type="button" title="Staff">•••</button>
+
+  <!-- Staff Login Modal -->
+  <div id="staff-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3>Staff Access</h3>
+        <button id="close-staff-modal" type="button" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <form id="staff-login-form" class="form-grid">
+        <div class="field full"><label for="staff-user">Username</label><input id="staff-user" type="text" required /></div>
+        <div class="field full"><label for="staff-pass">Password</label><input id="staff-pass" type="password" required /></div>
+        <div class="field full"><button type="submit" class="btn btn-espresso">Sign In</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reception Portal (Branch-Scoped) -->
+  <div id="reception-portal" class="portal-shell">
+    <div class="container">
+      <div class="portal-top">
+        <h2 id="reception-title">Reception Portal</h2>
+        <div class="portal-actions">
+          <button id="toggle-bk-archive" type="button" class="btn btn-outline btn-sm">Show Archived</button>
+          <button type="button" class="btn btn-espresso btn-sm close-portal">Exit Portal</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Course</th><th>Branch</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="reception-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Portal (All Bookings + 18-Level Certificates + Backup) -->
+  <div id="admin-portal" class="portal-shell">
+    <div class="container">
+      <div class="portal-top">
+        <h2>Admin Portal — Bookings, Certificates &amp; Backup</h2>
+        <div class="portal-actions">
+          <button id="btn-export-backup" type="button" class="btn btn-outline btn-sm">Export Backup JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">Import Backup JSON <input id="input-import-backup" type="file" accept="application/json" style="display:none;" /></label>
+          <button id="toggle-cert-archive" type="button" class="btn btn-outline btn-sm">Show Archived Certs</button>
+          <button type="button" class="btn btn-espresso btn-sm close-portal">Exit Portal</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <div class="branch-head">
+          <h3>All Branch Bookings</h3>
+          <select id="admin-branch-filter" style="width:auto; min-width:170px;">
+            <option value="ALL">All Branches</option>
+            <option value="Sohag">Sohag Only</option>
+            <option value="Qena">Qena Only</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Age</th><th>Phone</th><th>Course</th><th>Branch</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="admin-bookings-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:1.5rem;">
+        <h3 style="margin-bottom:1rem;">Issue New Certificate</h3>
+        <form id="cert-form" class="form-grid">
+          <div class="field"><label for="cert-serial">Serial Number (Manual)</label><input id="cert-serial" type="text" placeholder="FHA-2026-0002" required /></div>
+          <div class="field"><label for="cert-name">Student Full Name</label><input id="cert-name" type="text" required /></div>
+          <div class="field"><label for="cert-age">Age</label><input id="cert-age" type="number" min="4" max="90" required /></div>
+          <div class="field"><label for="cert-phone">Phone Number</label><input id="cert-phone" type="tel" required /></div>
+          <div class="field"><label for="cert-course">Course Type</label><input id="cert-course" type="text" value="General English (18 Levels)" required /></div>
+          <div class="field"><label for="cert-start">Starting Level (1–18)</label><select id="cert-start"></select></div>
+          <div class="field"><label for="cert-count">Booked Levels Count</label><input id="cert-count" type="number" min="1" max="18" value="1" required /></div>
+          <div class="field"><label for="cert-end">Ending Level (Auto)</label><input id="cert-end" type="text" readonly /></div>
+          <div class="field"><label for="cert-start-cefr">Starting CEFR Band</label><input id="cert-start-cefr" type="text" readonly /></div>
+          <div class="field"><label for="cert-end-cefr">Ending CEFR Band</label><input id="cert-end-cefr" type="text" readonly /></div>
+          <div class="field full"><label>Per-Level Scores (Reading, Writing, Listening, Speaking)</label><div id="levels-container" class="levels-wrap"></div></div>
+          <div class="field full"><button type="submit" class="btn btn-gold">Save Certificate</button></div>
+        </form>
+      </div>
+
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead><tr><th>Serial</th><th>Student</th><th>Course</th><th>Range</th><th>CEFR</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="admin-certs-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://uqnzgqqfuitewzvndvlp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_KC2CdpWwAK6HprWWP3vWpA_LjhSp12z";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const STAFF_ACCOUNTS = {
+      Admin2026: { pass: "Admin@2026", role: "reception", branch: "Sohag" },
+      Qena2026:  { pass: "Qena@2026",  role: "reception", branch: "Qena" },
+      SuperAdmin:{ pass: "Super@2026", role: "admin",     branch: "ALL" }
+    };
+
+    const CEFR_BY_LEVEL = {
+      1:"A1",2:"A1",3:"A1",4:"A2",5:"A2",6:"A2",7:"B1",8:"B1",9:"B1",
+      10:"B2",11:"B2",12:"B2",13:"C1",14:"C1",15:"C1",16:"C2",17:"C2",18:"C2"
+    };
+
+    const BRANCH_TEXT = {
+      en: {
+        sohagTitle: "Sohag Branch",
+        sohagAddrLabel: "Address:",
+        sohagAddr: "Sohag - El-Gomhoria St., behind McDonald's, opposite Children's Garden, 1st Floor",
+        sohagPhonesLabel: "Contact Numbers:",
+        sohagPhone1: "01030232470",
+        sohagPhone2: "01030828861",
+        qenaTitle: "Qena Branch",
+        qenaAddrLabel: "Address:",
+        qenaAddr: "Al-Gamil St., opposite China Mall, next to Bahary Hawawshi, 4th Floor",
+        qenaPhonesLabel: "Contact Number:",
+        qenaPhone: "01036767473"
+      },
+      ar: {
+        sohagTitle: "فرع سوهاج",
+        sohagAddrLabel: "العنوان:",
+        sohagAddr: "سوهاج - شارع الجمهورية، خلف ماكدونالدز، أمام حديقة الطفل، الدور الأول",
+        sohagPhonesLabel: "أرقام التواصل:",
+        sohagPhone1: "01030232470",
+        sohagPhone2: "01030828861",
+        qenaTitle: "فرع قنا",
+        qenaAddrLabel: "العنوان:",
+        qenaAddr: "شارع الجميل أمام مول الصين العظيم بجوار حواوشي بحري الدور الرابع",
+        qenaPhonesLabel: "رقم التواصل:",
+        qenaPhone: "01036767473"
+      }
+    };
+
+    const I18N_AR = {
+      introSub: "مجتمع إنجليزي تفاعلي في صعيد مصر.",
+      getStarted: "ابدأ الآن", brandTag: "أكاديمية اللغة الإنجليزية",
+      navAbout: "من نحن", navMission: "رسالتنا", navCourses: "تفاصيل الكورسات",
+      navBooking: "احجز الآن", navContact: "تواصل معنا", navVerify: "التحقق من الشهادة",
+      aboutKicker: "من نحن", aboutTitle: "Fluency Hub Academy",
+      aboutSub: "أكاديمية تفاعلية 100% لتعليم اللغة الإنجليزية في صعيد مصر، تعتمد على الإطار الأوروبي المرجعي الموحد للغات (CEFR).",
+      ab1T: "تفاعلية 100%", ab1D: "ممارسة عملية في كل محاضرة بمناهج حديثة معتمدة.",
+      ab2T: "معايير CEFR", ab2D: "أول أكاديمية في صعيد مصر تعتمد على CEFR في التدريب.",
+      ab3T: "تحديد مستوى وإنترفيو", ab3D: "اختبار إلكتروني على 4 مهارات يليه إنترفيو مع المدرب.",
+      missionKicker: "رسالتنا", missionTitle: "رؤيتنا ومهمتنا",
+      visT: "رؤيتنا", visD: "أول أكاديمية تعتمد على CEFR في صعيد مصر وتبني مجتمعًا إنجليزيًا نشطًا.",
+      misT: "مهمتنا", misD: "تقديم أفضل تجربة تعلم لغة إنجليزية تناسب اهتماماتك وأهدافك.",
+      coursesKicker: "تفاصيل الكورسات", coursesTitle: "كل البرامج والتخصصات",
+      coursesSub: "اختر أي برنامج ليتم تعبئته تلقائيًا في صفحة الحجز.",
+      cGenT: "الإنجليزية العامة (General English)", cGenD: "18 مستوى كاملين (24 ساعة لكل مستوى) من البداية حتى C1 مع المهارات الأربع في كل محاضرة.",
+      cIeltsT: "إعداد IELTS (IELTS Prep.)", cIeltsD: "مستوى واحد (96 ساعة، 3 مراحل) على المهارات الأربع مع اختبارات محاكاة حصرية.",
+      cBizT: "إنجليزي الأعمال (Business English)", cBizD: "Junior Business Man (مستوى واحد: شغل وكول سنتر) وSenior Business Man (مستويان: لغة متقدمة وSoft Skills وتفاوض).",
+      cKidsT: "إنجليزي الأطفال (English for Kids)", cKidsD: "من 6-8 سنوات (6 مستويات) ومن 8-12 سنة (8 مستويات من A1 لـ B2) في قاعة مجهزة بالكامل.",
+      cTransT: "تدريب الترجمة (Translation Training)", cTransD: "تدريب ترجمة عملي 100% في الصعيد بتخصصات وتدريب شامل لسوق العمل.",
+      freeTitle: "أنشطة مجانية ومستمرة",
+      bookNow: "احجز الآن", bookKicker: "حجز الكورسات", bookTitle: "احجز مقعدك",
+      lblName: "الاسم بالكامل", lblAge: "السن", lblPhone: "رقم التليفون",
+      lblCourse: "نوع الكورس", lblBranch: "الفرع", lblNotes: "ملاحظات", submitBooking: "احجز",
+      contactKicker: "تواصل معنا", contactTitle: "فروعنا",
+      verifyKicker: "التحقق من الشهادة", verifyTitle: "الاستعلام عن شهادة رسمية", checkCert: "تحقق"
+    };
+
+    const EN_BACKUP = {};
+    document.querySelectorAll("[data-i18n]").forEach((el) => { EN_BACKUP[el.dataset.i18n] = el.textContent; });
+
+    function setView(viewName) {
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      const target = document.getElementById("view-" + viewName);
+      if (target) target.classList.add("active");
+      document.querySelectorAll(".nav-tab").forEach((t) => t.classList.toggle("active", t.dataset.viewTarget === viewName));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    document.querySelectorAll("[data-view-target]").forEach((el) => el.addEventListener("click", () => setView(el.dataset.viewTarget)));
+
+    function applyBranchTexts(lang) {
+      const t = BRANCH_TEXT[lang] || BRANCH_TEXT.en;
+      document.querySelectorAll("[data-branch]").forEach((el) => {
+        const key = el.dataset.branch;
+        if (!t[key]) return;
+        el.textContent = t[key];
+        if (el.tagName === "A" && el.href.startsWith("tel:")) el.href = "tel:" + t[key].replace(/\s+/g, "");
+      });
+    }
+
+    let currentLang = "en";
+    applyBranchTexts("en");
+
+    document.getElementById("btn-lang").addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "ar" : "en";
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.getElementById("btn-lang").textContent = currentLang === "ar" ? "English" : "العربية";
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const k = el.dataset.i18n;
+        el.textContent = currentLang === "ar" ? (I18N_AR[k] || EN_BACKUP[k]) : EN_BACKUP[k];
+      });
+      applyBranchTexts(currentLang);
+    });
+
+    document.getElementById("btn-get-started").addEventListener("click", () => {
+      setView("about");
+      document.getElementById("intro").classList.add("leaving");
+    });
+
+    document.querySelectorAll(".book-course-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById("bk-course").value = btn.dataset.course;
+        setView("booking");
+      });
+    });
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    let activeSession = null;
+    let bookingsCache = [];
+    let certsCache = [];
+    let showArchivedBookings = false;
+    let showArchivedCerts = false;
+
+    async function fetchBookings(branch = "ALL") {
+      if (!supabase) return [];
+      let q = supabase.from("bookings").select("*").order("created_at", { ascending: false });
+      if (branch === "Sohag" || branch === "Qena") q = q.eq("branch", branch);
+      const { data, error } = await q;
+      if (error) { showToast("Bookings load failed"); return []; }
+      return data || [];
+    }
+
+    async function fetchCerts() {
+      if (!supabase) return [];
+      const { data, error } = await supabase.from("certificates").select("*").order("created_at", { ascending: false });
+      if (error) { showToast("Certificates load failed"); return []; }
+      return data || [];
+    }
+
+    document.getElementById("booking-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) { showToast("Configure Supabase URL & anon key first"); return; }
+      const record = {
+        id: "BK-" + Date.now(),
+        name: document.getElementById("bk-name").value.trim(),
+        age: Number(document.getElementById("bk-age").value),
+        phone: document.getElementById("bk-phone").value.trim(),
+        course: document.getElementById("bk-course").value,
+        branch: document.getElementById("bk-branch").value,
+        notes: document.getElementById("bk-notes").value.trim(),
+        status: "New",
+        archived: false
+      };
+      const { error } = await supabase.from("bookings").insert(record);
+      if (error) { showToast("Booking failed"); return; }
+      e.target.reset();
+      const box = document.getElementById("booking-confirm");
+      box.style.display = "inline-block";
+      box.textContent = "تم اتمام الحجز و سيتم التواصل معك في اقرب وقت";
+      showToast("Booking saved");
+    });
+
+    document.getElementById("verify-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) { showToast("Configure Supabase URL & anon key first"); return; }
+      const serial = document.getElementById("verify-serial").value.trim().toUpperCase();
+      const out = document.getElementById("verify-output");
+      const { data, error } = await supabase.from("certificates").select("*").eq("serial", serial).eq("archived", false).maybeSingle();
+      if (error || !data) {
+        out.innerHTML = `<div class="cert-result" style="border-color:var(--danger);"><strong style="color:var(--danger);">Certificate not found.</strong></div>`;
+        return;
+      }
+      const rows = (data.levels || []).map((lv) => `<tr><td>Level ${lv.level} (${CEFR_BY_LEVEL[lv.level]})</td><td>${lv.reading}</td><td>${lv.writing}</td><td>${lv.listening}</td><td>${lv.speaking}</td></tr>`).join("");
+      out.innerHTML = `<div class="cert-result"><h3>${data.name}</h3><p style="color:var(--muted);">Serial: <strong>${data.serial}</strong> • ${data.course} • Level ${data.start_level} (${data.start_cefr}) → Level ${data.end_level} (${data.end_cefr})</p><table class="level-table"><thead><tr><th>Level</th><th>Reading</th><th>Writing</th><th>Listening</th><th>Speaking</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    });
+
+    const staffModal = document.getElementById("staff-modal");
+    document.getElementById("hidden-staff-trigger").addEventListener("click", () => staffModal.classList.add("open"));
+    document.getElementById("close-staff-modal").addEventListener("click", () => staffModal.classList.remove("open"));
+    document.querySelectorAll(".close-portal").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeSession = null;
+        b.closest(".portal-shell").classList.remove("open");
+      });
+    });
+
+    document.getElementById("staff-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = document.getElementById("staff-user").value.trim();
+      const pass = document.getElementById("staff-pass").value;
+      const acc = STAFF_ACCOUNTS[user];
+      if (!acc || acc.pass !== pass) { showToast("Invalid staff credentials"); return; }
+      activeSession = { user, ...acc };
+      staffModal.classList.remove("open");
+      e.target.reset();
+
+      if (acc.role === "reception") {
+        document.getElementById("reception-title").textContent = `Reception Portal — ${acc.branch} Only`;
+        bookingsCache = await fetchBookings(acc.branch);
+        renderReception();
+        document.getElementById("reception-portal").classList.add("open");
+      } else {
+        bookingsCache = await fetchBookings("ALL");
+        certsCache = await fetchCerts();
+        renderAdminBookings();
+        renderAdminCerts();
+        document.getElementById("admin-portal").classList.add("open");
+      }
+    });
+
+    function renderBookingRows(tbody, list, allowedBranch) {
+      const safeList = allowedBranch === "ALL" ? list : list.filter((b) => b.branch === allowedBranch);
+      tbody.innerHTML = safeList.length
+        ? safeList.map((b) => `<tr><td>${b.name}</td><td>${b.age}</td><td dir="ltr">${b.phone}</td><td>${b.course}</td><td>${b.branch}</td><td><span class="badge ${b.archived ? "badge-arch" : "badge-ok"}">${b.archived ? "Archived" : b.status}</span></td><td>${!b.archived ? `<button class="btn btn-outline btn-sm" data-bk-act="archive" data-id="${b.id}" data-branch="${b.branch}">Archive</button>` : `<button class="btn btn-gold btn-sm" data-bk-act="restore" data-id="${b.id}" data-branch="${b.branch}">Restore</button>`}</td></tr>`).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No records</td></tr>`;
+    }
+
+    function renderReception() {
+      if (!activeSession || activeSession.role !== "reception") return;
+      const list = bookingsCache.filter((b) => b.branch === activeSession.branch && Boolean(b.archived) === showArchivedBookings);
+      renderBookingRows(document.getElementById("reception-tbody"), list, activeSession.branch);
+    }
+
+    function renderAdminBookings() {
+      if (!activeSession || activeSession.role !== "admin") return;
+      const filter = document.getElementById("admin-branch-filter").value;
+      const list = bookingsCache.filter((b) => filter === "ALL" || b.branch === filter);
+      renderBookingRows(document.getElementById("admin-bookings-tbody"), list, "ALL");
+    }
+
+    document.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-bk-act]");
+      if (!btn || !supabase || !activeSession) return;
+      const id = btn.dataset.id;
+      const branch = btn.dataset.branch;
+      if (activeSession.role === "reception" && branch !== activeSession.branch) return;
+      const archived = btn.dataset.bkAct === "archive";
+      let q = supabase.from("bookings").update({ archived }).eq("id", id);
+      if (activeSession.role === "reception") q = q.eq("branch", activeSession.branch);
+      const { error } = await q;
+      if (error) { showToast("Update failed"); return; }
+      bookingsCache = await fetchBookings(activeSession.role === "reception" ? activeSession.branch : "ALL");
+      renderReception();
+      renderAdminBookings();
+    });
+
+    document.getElementById("toggle-bk-archive").addEventListener("click", (e) => {
+      showArchivedBookings = !showArchivedBookings;
+      e.target.textContent = showArchivedBookings ? "Show Active" : "Show Archived";
+      renderReception();
+    });
+    document.getElementById("admin-branch-filter").addEventListener("change", renderAdminBookings);
+
+    const startSelect = document.getElementById("cert-start");
+    for (let i = 1; i <= 18; i++) { const o = document.createElement("option"); o.value = i; o.textContent = `Level ${i} (${CEFR_BY_LEVEL[i]})`; startSelect.appendChild(o); }
+
+    function rebuildLevelInputs() {
+      const start = Math.min(18, Math.max(1, Number(startSelect.value) || 1));
+      const count = Math.min(19 - start, Math.max(1, Number(document.getElementById("cert-count").value) || 1));
+      const end = start + count - 1;
+      document.getElementById("cert-end").value = `Level ${end}`;
+      document.getElementById("cert-start-cefr").value = CEFR_BY_LEVEL[start];
+      document.getElementById("cert-end-cefr").value = CEFR_BY_LEVEL[end];
+      const wrap = document.getElementById("levels-container");
+      wrap.innerHTML = "";
+      for (let lv = start; lv <= end; lv++) {
+        wrap.innerHTML += `<div class="level-card"><div class="level-card-head"><span>Level ${lv}</span><span class="pill" style="margin:0;">${CEFR_BY_LEVEL[lv]}</span></div><div class="skills-grid"><input type="number" min="0" max="100" placeholder="Reading" data-lv="${lv}" data-skill="reading" required /><input type="number" min="0" max="100" placeholder="Writing" data-lv="${lv}" data-skill="writing" required /><input type="number" min="0" max="100" placeholder="Listening" data-lv="${lv}" data-skill="listening" required /><input type="number" min="0" max="100" placeholder="Speaking" data-lv="${lv}" data-skill="speaking" required /></div></div>`;
+      }
+    }
+    startSelect.addEventListener("change", rebuildLevelInputs);
+    document.getElementById("cert-count").addEventListener("input", rebuildLevelInputs);
+    rebuildLevelInputs();
+
+    document.getElementById("cert-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!supabase) { showToast("Configure Supabase URL & anon key first"); return; }
+      const serial = document.getElementById("cert-serial").value.trim().toUpperCase();
+      const startLevel = Number(startSelect.value);
+      const bookedCount = Math.min(19 - startLevel, Math.max(1, Number(document.getElementById("cert-count").value)));
+      const endLevel = startLevel + bookedCount - 1;
+      const map = {};
+      document.querySelectorAll("#levels-container input").forEach((inp) => {
+        const lv = Number(inp.dataset.lv);
+        if (!map[lv]) map[lv] = { level: lv };
+        map[lv][inp.dataset.skill] = Number(inp.value);
+      });
+      const record = {
+        serial,
+        name: document.getElementById("cert-name").value.trim(),
+        age: Number(document.getElementById("cert-age").value),
+        phone: document.getElementById("cert-phone").value.trim(),
+        course: document.getElementById("cert-course").value.trim(),
+        start_level: startLevel,
+        booked_count: bookedCount,
+        end_level: endLevel,
+        start_cefr: CEFR_BY_LEVEL[startLevel],
+        end_cefr: CEFR_BY_LEVEL[endLevel],
+        archived: false,
+        levels: Object.values(map)
+      };
+      const { error } = await supabase.from("certificates").insert(record);
+      if (error) { showToast("Certificate save failed (duplicate serial?)"); return; }
+      e.target.reset(); rebuildLevelInputs();
+      certsCache = await fetchCerts();
+      renderAdminCerts();
+      showToast("Certificate saved");
+    });
+
+    function renderAdminCerts() {
+      const tbody = document.getElementById("admin-certs-tbody");
+      const list = certsCache.filter((c) => Boolean(c.archived) === showArchivedCerts);
+      tbody.innerHTML = list.length
+        ? list.map((c) => `<tr><td><strong>${c.serial}</strong></td><td>${c.name}</td><td>${c.course}</td><td>L${c.start_level} → L${c.end_level}</td><td>${c.start_cefr} → ${c.end_cefr}</td><td><span class="badge ${c.archived ? "badge-arch" : "badge-ok"}">${c.archived ? "Archived" : "Active"}</span></td><td>${!c.archived ? `<button class="btn btn-outline btn-sm" onclick="window.__setCertArchive('${c.serial}', true)">Archive</button>` : `<button class="btn btn-gold btn-sm" onclick="window.__setCertArchive('${c.serial}', false)">Restore</button>`}</td></tr>`).join("")
+        : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No certificates</td></tr>`;
+    }
+    window.__setCertArchive = async (serial, archived) => {
+      if (!supabase) return;
+      const { error } = await supabase.from("certificates").update({ archived }).eq("serial", serial);
+      if (error) { showToast("Update failed"); return; }
+      certsCache = await fetchCerts();
+      renderAdminCerts();
+    };
+    document.getElementById("toggle-cert-archive").addEventListener("click", (e) => {
+      showArchivedCerts = !showArchivedCerts;
+      e.target.textContent = showArchivedCerts ? "Show Active Certs" : "Show Archived Certs";
+      renderAdminCerts();
+    });
+
+    // Backup Export & Import (JSON)
+    document.getElementById("btn-export-backup").addEventListener("click", () => {
+      const payload = { exported_at: new Date().toISOString(), bookings: bookingsCache, certificates: certsCache };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `fluency-hub-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported");
+    });
+
+    document.getElementById("input-import-backup").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file || !supabase) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (Array.isArray(parsed.bookings) && parsed.bookings.length) {
+          await supabase.from("bookings").upsert(parsed.bookings, { onConflict: "id" });
+        }
+        if (Array.isArray(parsed.certificates) && parsed.certificates.length) {
+          await supabase.from("certificates").upsert(parsed.certificates, { onConflict: "serial" });
+        }
+        bookingsCache = await fetchBookings("ALL");
+        certsCache = await fetchCerts();
+        renderAdminBookings();
+        renderAdminCerts();
+        showToast("Backup restored");
+      } catch {
+        showToast("Invalid backup file");
+      }
+      e.target.value = "";
+    });
+  </script>
+</body>
+</html>
+```[cite: 10]
